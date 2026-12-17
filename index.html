@@ -8,7 +8,7 @@ const aggiornato = "17 dicembre 2026";
 const programma = [
   {
     "giorno": 18,
-    "casa": "",
+    "casa": "arrivo",
     "eventi": [
       {
         "ora": "18:00",
@@ -129,7 +129,7 @@ const programma = [
   },
   {
     "giorno": 29,
-    "casa": "",
+    "casa": "partenza",
     "eventi": [
       {
         "ora": "14:55–16:25",
@@ -139,7 +139,7 @@ const programma = [
   }
 ];
 const cal=document.querySelector('#calendar'), agenda=document.querySelector('#agenda');let filter='all',selected=null;
-const labels={papa:'Casa papà',mamma:'Casa mamma','':'Giorno di viaggio'};const days=['dom','lun','mar','mer','gio','ven','sab'];
+const labels={arrivo:'Arrivo',partenza:'Partenza',papa:'Casa papà',mamma:'Casa mamma','':'Giorno di viaggio'};const days=['dom','lun','mar','mer','gio','ven','sab'];
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}function hasCar(d){return d.eventi.some(e=>Boolean(e.auto))}
 function render(){cal.replaceChildren();agenda.replaceChildren();for(const n of ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'])cal.append(el('div','weekday',n));for(let i=0;i<4;i++)cal.append(el('div'));for(const d of programma){let b=el('button','day '+d.casa);b.type='button';b.setAttribute('aria-label',d.giorno+' dicembre, '+labels[d.casa]+(hasCar(d)?', auto richiesta':''));b.setAttribute('aria-pressed',String(selected===d.giorno));b.append(el('span','',d.giorno),el('small','',hasCar(d)?'🚗':d.eventi.length?'•':''));b.onclick=()=>{selected=d.giorno;filter='all';render();document.getElementById('d'+d.giorno)?.scrollIntoView({behavior:'smooth',block:'center'})};cal.append(b)}
 for(const d of programma.filter(x=>filter==='car'?hasCar(x):selected===null||x.giorno===selected)){let row=el('article','entry');row.id='d'+d.giorno;let date=el('div','date '+d.casa);date.append(el('small','',days[new Date(2026,11,d.giorno).getDay()]),el('b','',d.giorno));let content=el('div','details');content.append(el('h3','',labels[d.casa]));for(const e of d.eventi){let item=el('div','event');if(e.voci){item.append(el('div','',e.ora));for(const voce of e.voci)item.append(el('div','','· '+voce));}else{item.append(el('div','',(e.ora&&e.ora!=='Pranzo'?e.ora+' · ':'')+e.titolo));}if(e.auto)item.append(el('span','car','🚗 '+e.auto));if(e.trasporto)item.append(el('p','transport','🚙 '+e.trasporto));content.append(item)}row.append(date,content);agenda.append(row)}if(!agenda.children.length)agenda.append(el('p','empty','Nessuna richiesta di auto inserita.'));document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter&&selected===null)));}
